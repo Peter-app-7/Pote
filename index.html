@@ -151,6 +151,7 @@ nav a.on{color:var(--amber);font-weight:600}
   <input id="txt" maxlength="60" placeholder="Ex.: ver Silo, arrumar uma gaveta" autocomplete="off">
   <div class="chips" id="tipos"></div>
   <button class="btn" id="addOk">Atirar</button>
+  <button class="ghost" id="addJa" style="height:48px">Já estou nisto · pôr em curso</button>
   <span class="lab" style="margin-top:6px">Dentro do pote</span>
   <div class="list" id="lista"></div>
   <button class="link" data-close>Fechar</button>
@@ -298,6 +299,11 @@ $('#tipos').addEventListener('click', (e) => { if (e.target.dataset.k) { tipo = 
 $('#lista').addEventListener('click', (e) => { const id = e.target.dataset.del; if (!id) return; S.pote = S.pote.filter((p) => p.id !== id); if (S.sorteio && S.sorteio.id === id) S.sorteio = null; save(); drawAdd(); drawPote(); });
 const addPap = () => { const t = $('#txt').value.trim(); if (!t) return; S.pote.push({ id: 'p' + Date.now(), t, k: tipo }); $('#txt').value = ''; save(); drawAdd(); drawPote(); toast('Está no pote'); };
 $('#addOk').addEventListener('click', addPap);
+$('#addJa').addEventListener('click', () => {
+  const t = $('#txt').value.trim(); if (!t) { toast('Escreve primeiro o nome'); return; }
+  if ((tipo === 'livro' || tipo === 'serie') && S.curso.some((c) => c.k === tipo)) { toast('Já tens ' + (tipo === 'livro' ? 'um livro' : 'uma série') + ' em curso'); return; }
+  S.curso.push({ id: 'c' + Date.now(), t: (tipo === 'serie' ? 'Ver ' : tipo === 'livro' ? 'Ler ' : '') + t, k: tipo }); $('#txt').value = ''; save(); close(); drawPote(); toast('Em curso');
+});
 $('#txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addPap(); });
 
 /* VIDEOCLUBE */

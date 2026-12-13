@@ -252,7 +252,8 @@ const drawPote = () => {
   $('#aviso').textContent = 'Há mais de uma semana sem cópia de segurança. Faz uma na Estante.';
 };
 const sortear = () => {
-  const ocup = S.curso.map((c) => c.k).filter((k) => k === 'livro' || k === 'serie');
+  const cnt = (k) => S.curso.filter((c) => c.k === k).length;
+  const ocup = [...(cnt('livro') >= 2 ? ['livro'] : []), ...(cnt('serie') >= 1 ? ['serie'] : [])];
   let cand = S.pote.filter((p) => !ocup.includes(p.k));
   if (S.sorteio && cand.length > 1) cand = cand.filter((p) => p.id !== S.sorteio.id);
   if (!cand.length) { toast('Acaba primeiro o que tens em curso'); return; }
@@ -301,7 +302,10 @@ const addPap = () => { const t = $('#txt').value.trim(); if (!t) return; S.pote.
 $('#addOk').addEventListener('click', addPap);
 $('#addJa').addEventListener('click', () => {
   const t = $('#txt').value.trim(); if (!t) { toast('Escreve primeiro o nome'); return; }
-  if ((tipo === 'livro' || tipo === 'serie') && S.curso.some((c) => c.k === tipo)) { toast('Já tens ' + (tipo === 'livro' ? 'um livro' : 'uma série') + ' em curso'); return; }
+  const nc = S.curso.filter((c) => c.k === tipo).length;
+  if ((tipo === 'livro' && nc >= 2) || (tipo === 'serie' && nc >= 1)) { toast(tipo === 'livro' ? 'Já tens dois livros em curso' : 'Já tens uma série em curso'); return; }
+  const norm = (x) => x.toLowerCase().replace(/^(ler|ver) /, '').trim();
+  S.pote = S.pote.filter((x) => norm(x.t) !== norm(t));
   S.curso.push({ id: 'c' + Date.now(), t: (tipo === 'serie' ? 'Ver ' : tipo === 'livro' ? 'Ler ' : '') + t, k: tipo }); $('#txt').value = ''; save(); close(); drawPote(); toast('Em curso');
 });
 $('#txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addPap(); });

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pote</title>
+<meta name="claude:search" content="App pessoal lúdica para o iPhone com três espaços: um pote de vidro de onde se sorteiam papelinhos com coisas para fazer, um videoclube com cinco filmes da semana em carrossel de capas, e uma estante de madeira onde ficam os livros, séries e filmes acabados. Visual escuro e quente, com cópia de segurança dos dados.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pote">
+<meta name="theme-color" content="#0B0A09">
+<link rel="apple-touch-icon" href="img/icone.png">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0A09;--ink:#F3EEE4;--mute:#9A968C;--soft:#C9C2B4;--line:#2A2722;--amber:#F0B866;--amber2:#D9963F;--paper:#F6EEDC;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1{margin:0;font:600 32px/1.05 Fraunces,serif;letter-spacing:-.5px}
+.view{position:absolute;inset:0 0 calc(56px + var(--bot));overflow:hidden;display:none}
+.view.on{display:block}
+.btn{height:56px;width:100%;border-radius:16px;background:linear-gradient(var(--amber),var(--amber2));color:#1E1408;font-weight:600;font-size:17px;box-shadow:0 10px 24px rgba(217,150,63,.2)}
+.btn[disabled]{background:#4A463F;color:#9A968C;box-shadow:none}
+.ghost{height:46px;width:100%;border-radius:14px;border:1px solid #3A362F;color:var(--soft);font-size:15px}
+.link{height:44px;color:var(--mute);font-size:14px;text-decoration:underline}
+.lab{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mute)}
+.paper{background:linear-gradient(160deg,#FBF6EA,#EDE3CF);color:#2A2218;border-radius:4px;font-family:Caveat,cursive;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#pote .jar{position:absolute;left:0;right:0;top:0;height:min(62vh,560px);transform-origin:50% 85%}
+#pote .jar img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+#pote .fade{position:absolute;left:0;right:0;pointer-events:none}
+#pote .head{position:absolute;left:22px;right:22px;top:calc(var(--top) + 18px);display:flex;justify-content:space-between;align-items:baseline}
+#pote .note{position:absolute;left:40px;right:40px;top:calc(var(--top) + 140px);perspective:800px;display:none}
+#pote .note.on{display:block}
+#pote .note .paper{padding:26px 20px 22px;text-align:center;font-size:34px;line-height:1.1;transform-origin:50% 100%;animation:desdobra .7s .3s both}
+#pote .note small{display:block;margin-top:8px;font:500 12px Inter,sans-serif;color:#7A6A52;letter-spacing:1px;text-transform:uppercase}
+#pote .low{position:absolute;left:22px;right:22px;bottom:12px;top:calc(min(62vh,560px) - 30px);display:flex;flex-direction:column;gap:12px;justify-content:flex-start}
+#curso{display:flex;gap:8px;flex-wrap:wrap}
+#curso button{flex:1 1 140px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:rgba(11,10,9,.6)}
+#curso b{display:block;font:500 16px Fraunces,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row2{display:flex;gap:10px}
+@keyframes inclina{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}65%{transform:rotate(3deg)}}
+@keyframes desdobra{0%{opacity:0;transform:translateY(60px) rotateX(85deg) scale(.6)}55%{opacity:1}100%{opacity:1;transform:none}}
+</style>
+<section class="view" id="pote" aria-label="O Pote">
+  <div class="jar" id="jar"><img src="img/pote.webp" alt="Pote de vidro com papelinhos dobrados"></div>
+  <div class="fade" style="top:0;height:150px;background:linear-gradient(var(--bg),rgba(11,10,9,0))"></div>
+  <div class="fade" style="top:calc(min(62vh,560px) - 170px);height:180px;background:linear-gradient(rgba(11,10,9,0),var(--bg))"></div>
+  <div class="head"><h1>O Pote</h1><span id="nPap" style="font-size:13px;color:var(--soft)"></span></div>
+  <div class="note" id="note"><div class="paper" id="noteTxt"></div></div>
+  <div class="low">
+    <div id="aviso" style="display:none;font-size:13px;color:var(--amber);text-align:center"></div>
+    <div id="curso"></div>
+    <div id="acoes"></div>
+    <button class="ghost" id="addBtn">Atirar um papel para o pote</button>
+  </div>
+</section>
+
+<style>
+#clube .amb{position:absolute;inset:-40px -40px auto;height:560px;overflow:hidden}
+#clube .amb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.45) saturate(1.2);opacity:0;transition:opacity .5s}
+#clube .amb img.on{opacity:1}
+#clube h1{color:#FFE2B0;text-shadow:0 0 18px rgba(240,184,102,.5)}
+#flow{position:absolute;left:0;right:0;top:calc(var(--top) + 76px);height:300px;perspective:1000px;transform-style:preserve-3d}
+#flow button{position:absolute;left:50%;top:0;width:196px;height:294px;margin-left:-98px;border-radius:6px;overflow:hidden;background:#000;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;box-shadow:0 30px 50px rgba(0,0,0,.7)}
+#flow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#flow .sh{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.85)),linear-gradient(105deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.13) 48%,rgba(255,255,255,0) 56%)}
+#flow .t{position:absolute;left:14px;right:14px;bottom:14px;font:600 21px/1.1 Fraunces,serif;color:#FFF6E6;text-align:left}
+#clube .info{position:absolute;left:20px;right:20px;top:calc(var(--top) + 430px);bottom:10px;display:flex;flex-direction:column;gap:10px}
+#dots{display:flex;justify-content:center;align-items:center;gap:4px;position:absolute;left:0;right:0;top:calc(var(--top) + 380px)}
+#dots span{height:6px;border-radius:3px;transition:width .3s}
+#dots button{width:44px;height:44px;font-size:24px;color:var(--soft)}
+</style>
+<section class="view" id="clube" aria-label="Videoclube">
+  <div class="amb" id="amb"></div>
+  <div class="fade" style="position:absolute;left:0;right:0;top:300px;height:240px;background:linear-gradient(rgba(10,11,12,0),var(--bg))"></div>
+  <div style="position:absolute;left:22px;right:22px;top:calc(var(--top) + 18px);display:flex;justify-content:space-between;align-items:baseline"><h1>Videoclube</h1><span style="font-size:13px;color:var(--soft)">Novidades da semana</span></div>
+  <div id="flow"></div>
+  <div id="dots"></div>
+  <div class="info" id="info"></div>
+</section>
+
+<style>
+#estante .bgimg{position:absolute;left:0;top:0;width:100%;height:340px;object-fit:cover;object-position:35% 50%;filter:brightness(.36) blur(2px)}
+#feat{position:absolute;left:22px;right:22px;top:calc(var(--top) + 64px);height:204px;display:flex;align-items:center;gap:16px}
+.book{position:relative;transform-style:preserve-3d;transform:rotateY(28deg);animation:sai .5s cubic-bezier(.2,.8,.2,1) both}
+.book .sp{position:absolute;top:0;bottom:0;transform-origin:right center;transform:rotateY(-90deg)}
+.book .fr{position:absolute;inset:0;border-radius:0 4px 4px 0;box-shadow:0 26px 36px rgba(0,0,0,.6),inset 6px 0 10px rgba(0,0,0,.35);display:flex;flex-direction:column;justify-content:space-between;padding:16px 12px 14px 16px}
+.gold{height:2px;background:rgba(232,200,130,.6)}
+#shelves{position:absolute;left:0;right:0;top:calc(var(--top) + 284px);bottom:6px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:12px}
+.shelf .box{margin:0 14px;overflow-x:auto;background:linear-gradient(#1A140E,#100C08);border-radius:4px 4px 0 0;box-shadow:inset 0 16px 22px rgba(0,0,0,.75)}
+.shelf .in{display:flex;align-items:flex-end;gap:4px;height:118px;padding:0 10px;width:max-content;min-width:100%}
+.shelf .plank{margin:0 14px;height:10px;background:linear-gradient(#7A5634,#4E341E);box-shadow:0 8px 14px rgba(0,0,0,.6)}
+.spine{position:relative;flex:none;border-radius:3px 3px 0 0;box-shadow:inset 3px 0 5px rgba(255,255,255,.14),inset -7px 0 10px rgba(0,0,0,.5),0 -3px 10px rgba(0,0,0,.45);overflow:hidden;transition:transform .3s,opacity .3s}
+.spine::before,.spine::after{content:"";position:absolute;left:0;right:0;height:2px;background:rgba(232,200,130,.55)}
+.spine::before{top:9px}.spine::after{bottom:9px}
+.spine span{position:absolute;inset:16px 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font:12px Fraunces,serif}
+.empty{margin:0 14px;height:118px;display:flex;align-items:center;justify-content:center;color:#6E6A62;font-size:13px;text-align:center;padding:0 20px}
+@keyframes sai{0%{opacity:0;transform:translateY(30px) rotateY(60deg)}100%{opacity:1;transform:translateY(0) rotateY(28deg)}}
+</style>
+<section class="view" id="estante" aria-label="A Estante">
+  <img class="bgimg" src="img/estante.webp" alt="" aria-hidden="true">
+  <div style="position:absolute;left:0;right:0;top:0;height:340px;background:linear-gradient(rgba(11,10,9,.6),rgba(11,10,9,.1) 35%,var(--bg))"></div>
+  <div style="position:absolute;left:22px;right:22px;top:calc(var(--top) + 18px);display:flex;justify-content:space-between;align-items:center"><h1>A Estante</h1><button id="copiaBtn" style="height:40px;padding:0 14px;border-radius:20px;border:1px solid #3A362F;color:var(--soft);font-size:13px">Cópia</button></div>
+  <div id="feat"></div>
+  <div id="shelves"></div>
+</section>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(56px + var(--bot));padding-bottom:var(--bot);display:flex;border-top:1px solid #221F1B;background:var(--bg);z-index:5}
+nav a{flex:1;display:flex;align-items:center;justify-content:center;color:var(--mute);text-decoration:none;font-size:15px}
+nav a.on{color:var(--amber);font-weight:600}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.6);align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-height:88vh;overflow-y:auto;background:#141210;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + var(--bot));display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line)}
+.sheet h2{margin:0;font:600 22px Fraunces,serif}
+.sheet input,.sheet textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#0B0A09;border:1px solid #3A362F;border-radius:12px;padding:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{height:40px;padding:0 14px;border-radius:20px;border:1px solid #3A362F;color:var(--soft);font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars button{width:48px;height:48px;font-size:32px;color:#4A463F}
+.stars button.on{color:var(--amber)}
+.list{display:flex;flex-direction:column}
+.list div{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #221F1B;min-height:46px}
+.list button{width:44px;height:44px;color:var(--mute);font-size:20px}
+.toast{position:fixed;left:50%;bottom:calc(76px + var(--bot));transform:translateX(-50%);background:#24201B;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<nav aria-label="Secções">
+  <a href="#pote" data-v="pote">Pote</a>
+  <a href="#clube" data-v="clube">Videoclube</a>
+  <a href="#estante" data-v="estante">Estante</a>
+</nav>
+
+<div class="sheet" id="sAdd" role="dialog" aria-label="Atirar um papel"><div>
+  <h2>Atirar um papel</h2>
+  <label class="lab" for="txt">O que te apetece fazer</label>
+  <input id="txt" maxlength="60" placeholder="Ex.: ver Silo, arrumar uma gaveta" autocomplete="off">
+  <div class="chips" id="tipos"></div>
+  <button class="btn" id="addOk">Atirar</button>
+  <span class="lab" style="margin-top:6px">Dentro do pote</span>
+  <div class="list" id="lista"></div>
+  <button class="link" data-close>Fechar</button>
+</div></div>
+
+<div class="sheet" id="sNota" role="dialog" aria-label="Dar nota"><div style="text-align:center">
+  <h2 id="notaTit"></h2>
+  <span style="color:var(--soft);font-size:14px">Que nota dás?</span>
+  <div class="stars" id="stars"></div>
+  <button class="btn" id="notaOk" disabled>Pôr na Estante</button>
+  <button class="link" data-close>Cancelar</button>
+</div></div>
+
+<div class="sheet" id="sCopia" role="dialog" aria-label="Cópia de segurança"><div>
+  <h2>Cópia de segurança</h2>
+  <span id="copiaInfo" style="color:var(--soft);font-size:14px"></span>
+  <button class="btn" id="expBtn">Guardar cópia</button>
+  <span style="color:var(--mute);font-size:13px">No iPhone, escolhe "Guardar em Ficheiros" e depois a pasta Pote no iCloud Drive.</span>
+  <textarea id="expTxt" rows="4" readonly style="display:none"></textarea>
+  <label class="ghost" style="display:flex;align-items:center;justify-content:center">Repor de uma cópia<input type="file" id="impFile" accept=".json,application/json" style="display:none"></label>
+  <button class="link" data-close>Fechar</button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'pote.v1';
+const TIPOS = { livro: 'Livro', serie: 'Série', filme: 'Filme', outro: 'Outro' };
+const COR = { livro: ['#2F4A3A', '#E9DDC0'], serie: ['#2B2B2F', '#D9B977'], filme: ['#5A2E4A', '#EBD9B5'] };
+const PAL = [['#2F4A3A', '#E9DDC0'], ['#B89A62', '#2A2218'], ['#7A2E2A', '#EBD9B5'], ['#24384F', '#E7E1CC'], ['#3B4A2A', '#E7E1CC'], ['#5A2A22', '#EBD9B5'], ['#33403F', '#E7E1CC'], ['#4A2A33', '#EBD9B5']];
+const FILMES = [
+  { id: 'incendies', t: 'Incendies', img: 'img/filme1.webp', meta: 'Drama e mistério · 2010 · Canadá', imdb: '8,3', rt: '91%', nota: 'Pesado. Só num dia em que tenhas cabeça para isso.' },
+  { id: 'memories', t: 'Memories of Murder', img: 'img/filme2.webp', meta: 'Policial · 2003 · Coreia do Sul', imdb: '8,1', rt: '95%', nota: 'Coreano. Fica a remoer depois do fim.' },
+  { id: 'hell', t: 'Hell or High Water', img: 'img/filme3.webp', meta: 'Thriller · 2016 · EUA', imdb: '7,6', rt: '97%', nota: 'Dois irmãos e uns bancos. Curto e seco.' },
+  { id: 'guilty', t: 'The Guilty', img: 'img/filme4.webp', meta: 'Suspense · 2018 · Dinamarca', imdb: '7,5', rt: '98%', nota: 'Um homem e um telefone. Vê o original dinamarquês.' },
+  { id: 'coherence', t: 'Coherence', img: 'img/filme5.webp', meta: 'Ficção científica · 2013 · EUA', imdb: '7,2', rt: '88%', nota: 'Um jantar que se complica. Inquietante, mas não é de sustos.' }
+];
+const novo = () => ({
+  v: 1,
+  pote: [['Ver Silo', 'serie'], ['Ver Dark Matter', 'serie'], ['Ver O Pinguim', 'serie'], ['Um passeio com a cadela', 'outro'], ['Arrumar uma gaveta', 'outro'], ['Ouvir um álbum do início ao fim', 'outro']].map(([t, k], i) => ({ id: 'p' + i + Date.now(), t, k })),
+  curso: [], clube: { sel: 3, fora: [], alugado: null }, estante: [], feitos: 0, copia: null, sorteio: null
+});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || novo(); } catch (e) { S = novo(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
+const open = (id) => $(id).classList.add('on');
+const close = () => document.querySelectorAll('.sheet').forEach((s) => s.classList.remove('on'));
+document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s || e.target.hasAttribute('data-close')) close(); }));
+
+/* navegação */
+const go = () => {
+  const v = ['pote', 'clube', 'estante'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'pote';
+  document.querySelectorAll('.view').forEach((x) => x.classList.toggle('on', x.id === v));
+  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('on', a.dataset.v === v));
+  if (v === 'estante') drawEstante();
+};
+addEventListener('hashchange', go);
+
+/* nota (estrelas) */
+let notaCb = null, notaV = 0;
+const pedirNota = (titulo, cb) => {
+  notaCb = cb; notaV = 0; $('#notaTit').textContent = titulo; $('#notaOk').disabled = true;
+  $('#stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button data-n="${n}" aria-label="${n} de 5">★</button>`).join('');
+  open('#sNota');
+};
+$('#stars').addEventListener('click', (e) => {
+  const n = +e.target.dataset.n; if (!n) return; notaV = n; $('#notaOk').disabled = false;
+  $('#stars').querySelectorAll('button').forEach((b) => b.classList.toggle('on', +b.dataset.n <= n));
+});
+$('#notaOk').addEventListener('click', () => { close(); if (notaCb) notaCb(notaV); });
+const paraEstante = (titulo, k, nota) => {
+  S.estante.push({ id: 'e' + Date.now(), t: titulo, k, nota, d: new Date().toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) });
+  save(); toast(titulo + ' foi para a Estante');
+};
+
+/* POTE */
+const drawPote = () => {
+  $('#nPap').textContent = S.pote.length === 1 ? '1 papelinho' : S.pote.length + ' papelinhos';
+  $('#curso').innerHTML = S.curso.map((c, i) => `<button data-i="${i}"><span class="lab" style="color:${c.k === 'livro' ? '#9CC4A2' : c.k === 'serie' ? '#8FB0D9' : 'var(--amber)'}">${c.k === 'livro' ? 'A ler' : c.k === 'serie' ? 'A ver' : 'Em curso'}</span><b>${esc(c.t)}</b></button>`).join('');
+  const s = S.sorteio;
+  const note = $('#note');
+  if (s) { $('#noteTxt').innerHTML = esc(s.t) + `<small>${TIPOS[s.k]}</small>`; note.classList.add('on'); }
+  else note.classList.remove('on');
+  $('#acoes').innerHTML = s
+    ? `<div class="row2"><button class="btn" id="aceita">Vou fazer</button><button class="ghost" id="outro" style="height:56px;width:42%">Outro</button></div>`
+    : `<button class="btn" id="sortear" ${S.pote.length ? '' : 'disabled'}>${S.pote.length ? 'Sortear' : 'O pote está vazio'}</button>`;
+  const dias = S.copia ? (Date.now() - S.copia) / 864e5 : 99;
+  const temDados = S.estante.length || S.curso.length;
+  $('#aviso').style.display = temDados && dias > 7 ? 'block' : 'none';
+  $('#aviso').textContent = 'Há mais de uma semana sem cópia de segurança. Faz uma na Estante.';
+};
+const sortear = () => {
+  const ocup = S.curso.map((c) => c.k).filter((k) => k === 'livro' || k === 'serie');
+  let cand = S.pote.filter((p) => !ocup.includes(p.k));
+  if (S.sorteio && cand.length > 1) cand = cand.filter((p) => p.id !== S.sorteio.id);
+  if (!cand.length) { toast('Acaba primeiro o que tens em curso'); return; }
+  S.sorteio = cand[Math.floor(Math.random() * cand.length)];
+  save(); drawPote();
+  const j = $('#jar'); j.style.animation = 'none'; void j.offsetWidth; j.style.animation = 'inclina .5s ease-in-out';
+  const n = $('#noteTxt'); n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
+};
+$('#acoes').addEventListener('click', (e) => {
+  if (e.target.id === 'sortear' || e.target.id === 'outro') sortear();
+  if (e.target.id === 'aceita') {
+    const p = S.sorteio; S.sorteio = null;
+    S.pote = S.pote.filter((x) => x.id !== p.id);
+    S.curso.push(p); save(); drawPote();
+  }
+});
+$('#curso').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = S.curso[+b.dataset.i];
+  $('#sCurso') && $('#sCurso').remove();
+  const d = document.createElement('div'); d.className = 'sheet on'; d.id = 'sCurso';
+  d.innerHTML = `<div><span class="lab">${TIPOS[c.k]}</span><h2>${esc(c.t)}</h2><button class="btn" id="acabei">Acabei</button><button class="ghost" id="desisti">Desisti, sem culpa</button><button class="ghost" id="devolve">Voltar a pôr no pote</button><button class="link" data-close>Fechar</button></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', (ev) => {
+    const id = ev.target.id;
+    if (ev.target === d || ev.target.hasAttribute('data-close')) d.remove();
+    const tira = () => { S.curso = S.curso.filter((x) => x.id !== c.id); };
+    if (id === 'acabei') {
+      d.remove();
+      if (c.k === 'outro') { tira(); S.feitos++; save(); drawPote(); toast('Feito. Bom trabalho.'); }
+      else pedirNota(c.t, (n) => { tira(); paraEstante(c.t.replace(/^(Ver|Ler) /, ''), c.k, n); drawPote(); });
+    }
+    if (id === 'desisti') { tira(); save(); drawPote(); d.remove(); }
+    if (id === 'devolve') { tira(); S.pote.push(c); save(); drawPote(); d.remove(); }
+  });
+});
+let tipo = 'outro';
+const drawAdd = () => {
+  $('#tipos').innerHTML = Object.entries(TIPOS).map(([k, v]) => `<button data-k="${k}" class="${k === tipo ? 'on' : ''}">${v}</button>`).join('');
+  $('#lista').innerHTML = S.pote.length ? S.pote.map((p) => `<div><span>${esc(p.t)} <span style="color:var(--mute);font-size:13px">· ${TIPOS[p.k]}</span></span><button data-del="${p.id}" aria-label="Tirar ${esc(p.t)}">×</button></div>`).join('') : '<span style="color:var(--mute);font-size:14px">Vazio.</span>';
+};
+$('#addBtn').addEventListener('click', () => { drawAdd(); open('#sAdd'); setTimeout(() => $('#txt').focus(), 50); });
+$('#tipos').addEventListener('click', (e) => { if (e.target.dataset.k) { tipo = e.target.dataset.k; drawAdd(); } });
+$('#lista').addEventListener('click', (e) => { const id = e.target.dataset.del; if (!id) return; S.pote = S.pote.filter((p) => p.id !== id); if (S.sorteio && S.sorteio.id === id) S.sorteio = null; save(); drawAdd(); drawPote(); });
+const addPap = () => { const t = $('#txt').value.trim(); if (!t) return; S.pote.push({ id: 'p' + Date.now(), t, k: tipo }); $('#txt').value = ''; save(); drawAdd(); drawPote(); toast('Está no pote'); };
+$('#addOk').addEventListener('click', addPap);
+$('#txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') addPap(); });
+
+/* VIDEOCLUBE */
+$('#amb').innerHTML = FILMES.map((f) => `<img src="${f.img}" alt="" data-id="${f.id}">`).join('');
+$('#flow').innerHTML = FILMES.map((f) => `<button data-id="${f.id}" aria-label="${esc(f.t)}"><img src="${f.img}" alt=""><span class="sh"></span><span class="t">${esc(f.t)}</span></button>`).join('');
+const drawClube = () => {
+  const C = S.clube;
+  const shown = FILMES.filter((f) => !C.fora.includes(f.id));
+  if (!shown.some((f) => f.id === (FILMES[C.sel] || {}).id)) C.sel = shown.length ? FILMES.indexOf(shown[0]) : 0;
+  const cur = FILMES[C.sel], pos = shown.indexOf(cur);
+  FILMES.forEach((f) => {
+    const b = $(`#flow [data-id="${f.id}"]`), gone = C.fora.includes(f.id);
+    const d = shown.indexOf(f) - pos, a = Math.abs(d);
+    b.style.transform = gone ? 'translateY(-60px) translateZ(-300px) scale(.4)' : d === 0 ? 'translateZ(40px)' : `translateX(${d * 118}px) translateZ(${-90 * a}px) rotateY(${d > 0 ? -42 : 42}deg) scale(.86)`;
+    b.style.zIndex = 10 - a; b.style.opacity = gone ? 0 : d === 0 ? 1 : a === 1 ? 0.75 : a === 2 ? 0.35 : 0;
+    b.style.pointerEvents = gone ? 'none' : 'auto';
+    $(`#amb [data-id="${f.id}"]`).classList.toggle('on', !gone && f === cur);
+  });
+  if (!shown.length) {
+    $('#dots').innerHTML = '';
+    $('#info').innerHTML = `<div class="paper" style="padding:14px;font-size:26px;text-align:center;transform:rotate(-1deg)">Prateleira vazia. Para a semana há mais.</div>`;
+    return;
+  }
+  $('#dots').innerHTML = `<button data-m="-1" aria-label="Filme anterior">‹</button>` + shown.map((f) => `<span style="width:${f === cur ? 18 : 6}px;background:${f === cur ? 'var(--amber)' : '#4A4741'}"></span>`).join('') + `<button data-m="1" aria-label="Filme seguinte">›</button>`;
+  const al = C.alugado;
+  const btn = al === cur.id ? 'Vi-o · devolver para a Estante' : al ? 'Primeiro devolve o outro' : 'Alugar';
+  $('#info').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:13px;color:var(--mute)">${cur.meta}</span><span style="font-size:14px"><b style="color:var(--amber)">${cur.imdb}</b><span style="color:var(--mute)"> IMDb · </span><b style="color:#FF8F7A">${cur.rt}</b><span style="color:var(--mute)"> RT</span></span></div>
+    <div class="paper" style="padding:10px 14px;font-size:23px;line-height:1.15;transform:rotate(-1deg)">${cur.nota}</div>
+    <button class="btn" id="alugar" ${al && al !== cur.id ? 'disabled' : ''}>${btn}</button>
+    <button class="link" id="javi">Já o tinha visto · tirar da prateleira</button>`;
+};
+$('#flow').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.clube.sel = FILMES.findIndex((f) => f.id === b.dataset.id); save(); drawClube(); });
+$('#dots').addEventListener('click', (e) => {
+  const m = +e.target.dataset.m; if (!m) return;
+  const shown = FILMES.filter((f) => !S.clube.fora.includes(f.id)); const p = shown.indexOf(FILMES[S.clube.sel]);
+  const n = shown[Math.max(0, Math.min(shown.length - 1, p + m))]; S.clube.sel = FILMES.indexOf(n); save(); drawClube();
+});
+const tiraFilme = (f) => { S.clube.fora.push(f.id); if (S.clube.alugado === f.id) S.clube.alugado = null; save(); drawClube(); };
+$('#info').addEventListener('click', (e) => {
+  const f = FILMES[S.clube.sel];
+  if (e.target.id === 'alugar') {
+    if (!S.clube.alugado) { S.clube.alugado = f.id; save(); drawClube(); toast('Alugado. Tens uma semana.'); }
+    else if (S.clube.alugado === f.id) pedirNota(f.t, (n) => { tiraFilme(f); paraEstante(f.t, 'filme', n); });
+  }
+  if (e.target.id === 'javi') tiraFilme(f);
+});
+let sx = null;
+$('#flow').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+$('#flow').addEventListener('touchend', (e) => {
+  if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) < 40) return;
+  const shown = FILMES.filter((f) => !S.clube.fora.includes(f.id)); const p = shown.indexOf(FILMES[S.clube.sel]);
+  const n = shown[Math.max(0, Math.min(shown.length - 1, p + (dx < 0 ? 1 : -1)))]; if (n) { S.clube.sel = FILMES.indexOf(n); save(); drawClube(); }
+});
+
+/* ESTANTE */
+let featId = null;
+const estrelas = (n) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+const corDe = (e) => PAL[[...e.id].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+const drawEstante = () => {
+  const E = S.estante;
+  const f = E.find((x) => x.id === featId) || E[E.length - 1];
+  if (!f) {
+    $('#feat').innerHTML = `<div style="display:flex;flex-direction:column;gap:8px"><span class="lab" style="color:var(--amber)">Ainda vazia</span><span style="font:500 21px/1.2 Fraunces,serif">O que acabares vem para aqui.</span><span style="color:var(--soft);font-size:14px">Livros, séries e filmes, com a tua nota.</span></div>`;
+  } else {
+    const [bg, ink] = corDe(f), dim = f.k === 'serie' ? [118, 160, 36] : f.k === 'filme' ? [108, 166, 16] : [110, 166, 20];
+    $('#feat').innerHTML = `
+      <div style="width:150px;height:204px;flex:none;perspective:900px;display:flex;align-items:center;justify-content:center">
+        <div class="book" style="width:${dim[0]}px;height:${dim[1]}px">
+          <div class="sp" style="left:-${dim[2]}px;width:${dim[2]}px;background:linear-gradient(90deg,rgba(0,0,0,.55),${bg})"></div>
+          <div class="fr" style="background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,0) 40%,rgba(0,0,0,.25)),${bg}">
+            <div style="display:flex;flex-direction:column;gap:8px"><span class="gold" style="width:24px;background:rgba(232,200,130,.8)"></span><span style="font:600 16px/1.1 Fraunces,serif;color:${ink}">${esc(f.t)}</span></div>
+            <span style="font:italic 11px Fraunces,serif;color:${ink};opacity:.8">${TIPOS[f.k]}</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <span class="lab" style="color:var(--amber)">${f === E[E.length - 1] ? 'Mais recente' : 'Tirado da estante'}</span>
+        <b style="font:500 21px/1.15 Fraunces,serif">${esc(f.t)}</b>
+        <span style="font-size:13px;color:var(--soft)">${TIPOS[f.k]} · ${esc(f.d)}</span>
+        <span style="font-size:17px;color:var(--amber);letter-spacing:2px">${estrelas(f.nota)}</span>
+      </div>`;
+  }
+  $('#shelves').innerHTML = [['livro', 'Livros lidos'], ['serie', 'Séries vistas'], ['filme', 'Filmes vistos']].map(([k, lab]) => {
+    const it = E.filter((e) => e.k === k);
+    const inner = it.length ? `<div class="box"><div class="in">${it.map((e) => {
+      const [bg, ink] = corDe(e); const w = k === 'serie' ? 48 : k === 'filme' ? 28 : 30 + (e.t.length % 4) * 6; const h = k === 'livro' ? 92 + (e.t.length % 3) * 9 : k === 'serie' ? 104 : 108;
+      return `<button class="spine" data-id="${e.id}" aria-label="${esc(e.t)}" style="width:${w}px;height:${h}px;background:linear-gradient(90deg,${bg},${bg} 70%,rgba(0,0,0,.35));opacity:${f && e.id === f.id ? .25 : 1}"><span style="color:${ink}">${esc(e.t)}</span></button>`;
+    }).join('')}</div></div>` : `<div class="empty">Ainda nada por aqui.</div>`;
+    return `<div class="shelf"><span class="lab" style="margin-left:22px">${lab}</span>${inner}<div class="plank"></div></div>`;
+  }).join('');
+};
+$('#shelves').addEventListener('click', (e) => { const b = e.target.closest('.spine'); if (!b) return; featId = b.dataset.id; drawEstante(); });
+
+/* CÓPIA */
+const drawCopia = () => { $('#copiaInfo').textContent = S.copia ? 'Última cópia: ' + new Date(S.copia).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) : 'Ainda não fizeste nenhuma cópia.'; $('#expTxt').style.display = 'none'; };
+$('#copiaBtn').addEventListener('click', () => { drawCopia(); open('#sCopia'); });
+$('#expBtn').addEventListener('click', async () => {
+  const data = JSON.stringify(S, null, 1);
+  const nome = 'pote-' + new Date().toLocaleDateString('pt-PT').replace(/\//g, '-') + '.json';
+  const ok = () => { S.copia = Date.now(); save(); drawCopia(); drawPote(); toast('Cópia guardada'); };
+  try {
+    const file = new File([data], nome, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); ok(); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = nome; a.click(); ok(); return;
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    const t = $('#expTxt'); t.value = data; t.style.display = 'block'; t.select();
+    try { await navigator.clipboard.writeText(data); toast('Copiado. Cola numa nota para guardar.'); S.copia = Date.now(); save(); } catch (e2) { toast('Copia o texto à mão para guardar.'); }
+  }
+});
+$('#impFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.pote) || !Array.isArray(d.estante)) throw 0; S = d; save(); close(); drawPote(); drawClube(); drawEstante(); toast('Dados repostos'); }
+  catch (err) { toast('Este ficheiro não é uma cópia do Pote'); }
+  e.target.value = '';
+});
+
+drawPote(); drawClube(); go();
+}
+</script>
+</body>
+</html>

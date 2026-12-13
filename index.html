@@ -199,7 +199,10 @@ const novo = () => ({
 });
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || novo(); } catch (e) { S = novo(); }
+const LIDOS = ['O Sétimo Selo', 'A Mão do Diabo', 'A Chave de Salomão', 'A Fórmula de Deus', 'Nas Suas Palavras', 'A Cidade e as Serras', 'Obras Completas de Eça', 'A Morgadinha dos Canaviais', 'Uma Família Inglesa', 'O Código Da Vinci Descodificado', 'Corre, Michael, Corre!', 'Breve História de Quase Tudo', 'O Livro da Ciência', 'Alteração Primata', 'Viagem ao Poder da Mente', 'De Primatas a Astronautas', 'Como Tornar-se Doente Mental', 'As Origens de Tudo', 'A Evolução de Deus', 'A Desilusão de Deus', 'A Herança Perdida de Jesus', 'Quem foi/quem é Jesus Cristo?', 'Deus e o Sentido da Existência', 'A Minha Luta', 'As Grandes Profecias da História', 'A Nova Ordem Mundial'];
+if (!S.historico) { S.historico = 1; S.estante.unshift(...LIDOS.map((t, i) => ({ id: 'h' + i, t, k: 'livro', nota: 0, d: '' })).filter((x) => !S.estante.some((e) => e.t === x.t))); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+save();
 const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2400); };
 const open = (id) => $(id).classList.add('on');
 const close = () => document.querySelectorAll('.sheet').forEach((s) => s.classList.remove('on'));
@@ -356,9 +359,10 @@ const estrelas = (n) => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(
 const corDe = (e) => PAL[[...e.id].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
 const drawEstante = () => {
   const E = S.estante;
-  const f = E.find((x) => x.id === featId) || E[E.length - 1];
+  const avaliados = E.filter((x) => x.nota > 0);
+  const f = E.find((x) => x.id === featId) || avaliados[avaliados.length - 1];
   if (!f) {
-    $('#feat').innerHTML = `<div style="display:flex;flex-direction:column;gap:8px"><span class="lab" style="color:var(--amber)">Ainda vazia</span><span style="font:500 21px/1.2 Fraunces,serif">O que acabares vem para aqui.</span><span style="color:var(--soft);font-size:14px">Livros, séries e filmes, com a tua nota.</span></div>`;
+    $('#feat').innerHTML = `<div style="display:flex;flex-direction:column;gap:8px"><span class="lab" style="color:var(--amber)">${E.length ? 'À espera do próximo' : 'Ainda vazia'}</span><span style="font:500 21px/1.2 Fraunces,serif">O que acabares vem para aqui.</span><span style="color:var(--soft);font-size:14px">Livros, séries e filmes, com a tua nota.</span></div>`;
   } else {
     const [bg, ink] = corDe(f), dim = f.k === 'serie' ? [118, 160, 36] : f.k === 'filme' ? [108, 166, 16] : [110, 166, 20];
     $('#feat').innerHTML = `
@@ -372,10 +376,10 @@ const drawEstante = () => {
         </div>
       </div>
       <div style="flex:1;display:flex;flex-direction:column;gap:6px">
-        <span class="lab" style="color:var(--amber)">${f === E[E.length - 1] ? 'Mais recente' : 'Tirado da estante'}</span>
+        <span class="lab" style="color:var(--amber)">${f === avaliados[avaliados.length - 1] ? 'Mais recente' : 'Tirado da estante'}</span>
         <b style="font:500 21px/1.15 Fraunces,serif">${esc(f.t)}</b>
-        <span style="font-size:13px;color:var(--soft)">${TIPOS[f.k]} · ${esc(f.d)}</span>
-        <span style="font-size:17px;color:var(--amber);letter-spacing:2px">${estrelas(f.nota)}</span>
+        <span style="font-size:13px;color:var(--soft)">${TIPOS[f.k]}${f.d ? ' · ' + esc(f.d) : ''}</span>
+        <span style="font-size:17px;color:var(--amber);letter-spacing:2px">${f.nota ? estrelas(f.nota) : 'Sem nota'}</span>
       </div>`;
   }
   const porLer = [...S.curso.filter((c) => c.k === 'livro').map((c) => ({ ...c, lendo: 1 })), ...S.pote.filter((c) => c.k === 'livro')].map((c) => ({ ...c, t: c.t.replace(/^Ler /, '') }));

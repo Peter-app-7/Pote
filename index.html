@@ -78,7 +78,11 @@ h1{margin:0;font:600 32px/1.05 Fraunces,serif;letter-spacing:-.5px}
 #clube .amb img.on{opacity:1}
 #clube .amb::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(rgba(11,10,9,0),var(--bg))}
 #clube h1{color:#FFE2B0;text-shadow:0 0 18px rgba(240,184,102,.5)}
-#clube .top span{font-size:13px;color:var(--soft)}
+#semanaBtn{height:34px;padding:0 12px;border-radius:17px;border:1px solid #3A362F;color:var(--soft);font-size:13px;background:rgba(11,10,9,.35)}
+#semanaBtn.fim{border-color:rgba(240,184,102,.6);color:var(--amber)}
+#flow .cv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding:18px 14px 16px;text-align:left}
+#flow .cv i{display:block;width:28px;height:2px;background:currentColor;opacity:.7}
+#flow .cv em{font:italic 12px Fraunces,serif;opacity:.75}
 #flow{flex:none;position:relative;margin-top:18px;height:var(--cH);perspective:1000px;transform-style:preserve-3d}
 #flow button{position:absolute;left:50%;top:0;width:var(--cW);height:var(--cH);margin-left:calc(var(--cW) / -2);border-radius:6px;overflow:hidden;background:#000;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;box-shadow:0 30px 50px rgba(0,0,0,.7)}
 #flow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -92,7 +96,7 @@ h1{margin:0;font:600 32px/1.05 Fraunces,serif;letter-spacing:-.5px}
 </style>
 <section class="view" id="clube" aria-label="Videoclube">
   <div class="amb" id="amb"></div>
-  <div class="top"><h1>Videoclube</h1><span>Novidades da semana</span></div>
+  <div class="top"><h1>Videoclube</h1><button id="semanaBtn"></button></div>
   <div id="flow"></div>
   <div id="dots"></div>
   <div class="info" id="info"></div>
@@ -213,7 +217,7 @@ nav a.on::before{content:"";position:absolute;top:-1px;left:50%;width:28px;margi
 
 <script>
 {
-const VERSAO = 2;
+const VERSAO = 3;
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'pote.v1', KEY_ANTES = 'pote.v1.antes';
@@ -221,21 +225,42 @@ const TIPOS = { livro: 'Livro', serie: 'Série', filme: 'Filme', outro: 'Outro' 
 const LIMITE = { livro: 2, serie: 1 };
 const FOTOS = { 'o evangelho segundo jesus cristo': ['evangelho', 53], 'caim': ['caim', 32], 'sapiens': ['sapiens', 46], 'a promessa da serpente': ['serpente', 38], 'mundos paralelos': ['mundos', 61], 'o cérebro': ['cerebro', 37], 'o homem que não conseguia parar': ['homem', 41], 'holocausto: uma nova história': ['holocausto', 82] };
 const PAL = [['#2F4A3A', '#E9DDC0'], ['#B89A62', '#2A2218'], ['#7A2E2A', '#EBD9B5'], ['#24384F', '#E7E1CC'], ['#3B4A2A', '#E7E1CC'], ['#5A2A22', '#EBD9B5'], ['#33403F', '#E7E1CC'], ['#4A2A33', '#EBD9B5']];
-const FILMES = [
-  { id: 'incendies', t: 'Incendies', img: 'img/filme1.webp', meta: 'Drama e mistério · 2010 · Canadá', imdb: '8,3', rt: '91%', nota: 'Pesado. Só num dia em que tenhas cabeça para isso.' },
-  { id: 'memories', t: 'Memories of Murder', img: 'img/filme2.webp', meta: 'Policial · 2003 · Coreia do Sul', imdb: '8,1', rt: '95%', nota: 'Coreano. Fica a remoer depois do fim.' },
-  { id: 'hell', t: 'Hell or High Water', img: 'img/filme3.webp', meta: 'Thriller · 2016 · EUA', imdb: '7,6', rt: '97%', nota: 'Dois irmãos e uns bancos. Curto e seco.' },
-  { id: 'guilty', t: 'The Guilty', img: 'img/filme4.webp', meta: 'Suspense · 2018 · Dinamarca', imdb: '7,5', rt: '98%', nota: 'Um homem e um telefone. Vê o original dinamarquês.' },
-  { id: 'coherence', t: 'Coherence', img: 'img/filme5.webp', meta: 'Ficção científica · 2013 · EUA', imdb: '7,2', rt: '88%', nota: 'Um jantar que se complica. Inquietante, mas não é de sustos.' }
+/* Fila do Videoclube: uma semana de cada vez. Só muda quando carregas em "Trocar a semana". */
+const SEMANAS = [
+  [
+    { id: 'incendies', t: 'Incendies', img: 'img/filme1.webp', meta: 'Drama e mistério · 2010 · Canadá', imdb: '8,3', rt: '91%', nota: 'Pesado. Só num dia em que tenhas cabeça para isso.' },
+    { id: 'memories', t: 'Memories of Murder', img: 'img/filme2.webp', meta: 'Policial · 2003 · Coreia do Sul', imdb: '8,1', rt: '95%', nota: 'Coreano. Fica a remoer depois do fim.' },
+    { id: 'hell', t: 'Hell or High Water', img: 'img/filme3.webp', meta: 'Thriller · 2016 · EUA', imdb: '7,6', rt: '97%', nota: 'Dois irmãos e uns bancos. Curto e seco.' },
+    { id: 'guilty', t: 'The Guilty', img: 'img/filme4.webp', meta: 'Suspense · 2018 · Dinamarca', imdb: '7,5', rt: '98%', nota: 'Um homem e um telefone. Vê o original dinamarquês.' },
+    { id: 'coherence', t: 'Coherence', img: 'img/filme5.webp', meta: 'Ficção científica · 2013 · EUA', imdb: '7,2', rt: '88%', nota: 'Um jantar que se complica. Inquietante, mas não é de sustos.' }
+  ],
+  [
+    { id: 'separation', t: 'Uma Separação', img: null, cor: ['#3A2A1E', '#E8C89A'], meta: 'Drama · 2011 · Irão', imdb: '8,3', rt: '99%', nota: 'Um casal, um pai doente e uma mentira pequena. Ninguém é vilão.' },
+    { id: 'secreto', t: 'O Segredo dos Seus Olhos', img: null, cor: ['#1E2A3A', '#E3D3B0'], meta: 'Policial e drama · 2009 · Argentina', imdb: '8,2', rt: '89%', nota: 'Um caso antigo que não larga ninguém. Há uma cena num estádio que não esqueces.' },
+    { id: 'telnoone', t: 'Não Contes a Ninguém', img: null, cor: ['#22302A', '#E6DCC2'], meta: 'Thriller · 2006 · França', imdb: '7,5', rt: '93%', nota: 'Oito anos depois, um e-mail da mulher que morreu. Não pares a meio.' },
+    { id: 'raid', t: 'The Raid', img: null, cor: ['#3A1C18', '#F0C48A'], meta: 'Ação · 2011 · Indonésia', imdb: '7,6', rt: '87%', nota: 'Um prédio, uma equipa, andar a andar. Ação pura e muito violenta.' },
+    { id: 'windriver', t: 'Wind River', img: null, cor: ['#1C2834', '#DCE4EA'], meta: 'Thriller · 2017 · EUA', imdb: '7,7', rt: '87%', nota: 'Neve, uma reserva índia e um caçador. Frio, seco e certeiro.' }
+  ],
+  [
+    { id: 'burning', t: 'Burning', img: null, cor: ['#3A2418', '#F2C27A'], meta: 'Mistério · 2018 · Coreia do Sul', imdb: '7,4', rt: '95%', nota: 'Lento de propósito. A meio já não sabes em quem acreditar.' },
+    { id: 'vidas', t: 'As Vidas dos Outros', img: null, cor: ['#24282A', '#D8D2C2'], meta: 'Drama e suspense · 2006 · Alemanha', imdb: '8,4', rt: '92%', nota: 'Um agente da Stasi a ouvir uma vida que não é a dele.' },
+    { id: 'headhunters', t: 'Headhunters', img: null, cor: ['#2E1E2A', '#EBD3C0'], meta: 'Ação e suspense · 2011 · Noruega', imdb: '7,5', rt: '93%', nota: 'Um caçador de talentos que rouba quadros. Corre tudo mal, e bem.' },
+    { id: 'jagten', t: 'A Caça', img: null, cor: ['#26301E', '#E2DCC4'], meta: 'Drama · 2012 · Dinamarca', imdb: '8,3', rt: '92%', nota: 'Uma acusação falsa numa aldeia pequena. Duro, mas não te larga.' },
+    { id: 'shoplifters', t: 'Shoplifters', img: null, cor: ['#2A2E36', '#EEDCC0'], meta: 'Drama · 2018 · Japão', imdb: '7,9', rt: '99%', nota: 'Uma família que não é bem família. Ternura, com uma rasteira no fim.' }
+  ]
 ];
+const TODOS = SEMANAS.flat();
+let FILMES = SEMANAS[0];
 const LIDOS = ['O Sétimo Selo', 'A Mão do Diabo', 'A Chave de Salomão', 'A Fórmula de Deus', 'Nas Suas Palavras', 'A Cidade e as Serras', 'Obras Completas de Eça', 'A Morgadinha dos Canaviais', 'Uma Família Inglesa', 'O Código Da Vinci Descodificado', 'Corre, Michael, Corre!', 'Breve História de Quase Tudo', 'O Livro da Ciência', 'Alteração Primata', 'Viagem ao Poder da Mente', 'De Primatas a Astronautas', 'Como Tornar-se Doente Mental', 'As Origens de Tudo', 'A Evolução de Deus', 'A Desilusão de Deus', 'A Herança Perdida de Jesus', 'Quem foi/quem é Jesus Cristo?', 'Deus e o Sentido da Existência', 'A Minha Luta', 'As Grandes Profecias da História', 'A Nova Ordem Mundial'];
 
+const OUTROS2 = ['Um café num sítio novo', 'Cozinhar uma receita nova', 'Caminhada de 30 minutos sem telemóvel', 'Ver o pôr do sol na praia', 'Ligar a um amigo com quem não falo há muito', 'Ir a um museu ou exposição no Porto', 'Ver um documentário curto', 'Escrever três coisas boas da semana', 'Um pequeno-almoço demorado, sem pressa', 'Aprender uma coisa nova em 20 minutos'];
+const nome = (t) => t.replace(/^(Ler|Ver) /, '');
 let seq = 0;
 const uid = (p) => p + Date.now().toString(36) + (seq++).toString(36);
 const novo = () => ({
   v: 1,
   pote: [['Ver Silo', 'serie'], ['Ver Dark Matter', 'serie'], ['Ver O Pinguim', 'serie'], ['Um passeio com a cadela', 'outro'], ['Arrumar uma gaveta', 'outro'], ['Ouvir um álbum do início ao fim', 'outro']].map(([t, k]) => ({ id: uid('p'), t, k })),
-  curso: [], clube: { selId: FILMES[0].id, fora: [], alugado: null }, estante: [], feitos: 0, copia: null, sorteio: null
+  curso: [], clube: { semana: 0, selId: SEMANAS[0][0].id, fora: [], alugado: null }, estante: [], feitos: 0, copia: null, sorteio: null, seed2: 1, aceites: 0, aceitesDesde: Date.now()
 });
 /* Corrige dados antigos sem perder nada (mesma chave pote.v1) */
 const arruma = (d) => {
@@ -245,16 +270,24 @@ const arruma = (d) => {
   d.feitos = d.feitos || 0;
   d.clube = d.clube || { fora: [], alugado: null };
   d.clube.fora = Array.isArray(d.clube.fora) ? d.clube.fora : [];
-  if (!d.clube.selId) d.clube.selId = (FILMES[d.clube.sel] || FILMES[0]).id;
+  d.clube.semana = Math.min(Math.max(0, d.clube.semana || 0), SEMANAS.length - 1);
+  if (!d.clube.selId) d.clube.selId = (SEMANAS[d.clube.semana][d.clube.sel] || SEMANAS[d.clube.semana][0]).id;
+  if (d.aceites == null) { d.aceites = 0; d.aceitesDesde = Date.now(); }
   delete d.clube.sel;
-  if (d.clube.alugado && !FILMES.some((f) => f.id === d.clube.alugado)) { d.clube.alugado = null; d.clube.alugadoEm = null; }
+  if (d.clube.alugado && !TODOS.some((f) => f.id === d.clube.alugado)) { d.clube.alugado = null; d.clube.alugadoEm = null; }
   if (d.clube.alugado && !d.clube.alugadoEm) d.clube.alugadoEm = Date.now();
   if (!d.historico) { d.historico = 1; d.estante.unshift(...LIDOS.map((t, i) => ({ id: 'h' + i, t, k: 'livro', nota: 0, d: '' })).filter((x) => !d.estante.some((e) => e.t === x.t))); }
+  if (!d.seed2) {
+    d.seed2 = 1;
+    const ja = new Set([...d.pote, ...d.curso].map((x) => nome(x.t).toLowerCase().trim()));
+    OUTROS2.forEach((t) => { if (!ja.has(t.toLowerCase())) d.pote.push({ id: uid('p'), t, k: 'outro' }); });
+  }
   return d;
 };
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || novo(); } catch (e) { S = novo(); }
 S = arruma(S);
+FILMES = SEMANAS[S.clube.semana];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { try { toast('Não consegui gravar. Faz uma cópia já.'); } catch (x) {} } };
 save();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -275,7 +308,6 @@ const close = () => document.querySelectorAll('.sheet').forEach((s) => s.classLi
 document.querySelectorAll('.sheet').forEach((s) => s.addEventListener('click', (e) => { if (e.target === s || e.target.hasAttribute('data-close')) close(); }));
 const confirmar = (tit, txt, ok, fn) => { $('#confTit').textContent = tit; $('#confTxt').textContent = txt; $('#confOk').textContent = ok; $('#confOk').onclick = () => { close(); fn(); }; close(); open('#sConf'); };
 
-const nome = (t) => t.replace(/^(Ler|Ver) /, '');
 const norm = (x) => nome(x).toLowerCase().trim();
 const emCurso = (k) => S.curso.filter((c) => c.k === k).length;
 const cheio = (k) => LIMITE[k] != null && emCurso(k) >= LIMITE[k];
@@ -343,7 +375,7 @@ $('#acoes').addEventListener('click', (e) => {
     if (cheio(p.k)) { S.sorteio = null; save(); drawPote(); toast(p.k === 'livro' ? 'Já tens dois livros em curso' : 'Já tens uma série em curso'); return; }
     S.sorteio = null;
     S.pote = S.pote.filter((x) => x.id !== p.id);
-    p.desde = dataHoje(); S.curso.push(p); save(); drawPote(); toast('Em curso. Bom proveito.');
+    p.desde = dataHoje(); S.aceites = (S.aceites || 0) + 1; S.curso.push(p); save(); drawPote(); toast('Em curso. Bom proveito.');
   }
 });
 $('#aviso').addEventListener('click', () => { drawCopia(); open('#sCopia'); });
@@ -399,8 +431,25 @@ $('#addJa').addEventListener('click', () => {
 $('#txt').addEventListener('keydown', (e) => { if (e.key === 'Enter') { addPap(); } });
 
 /* VIDEOCLUBE */
-$('#amb').innerHTML = FILMES.map((f, i) => `<img src="${f.img}" alt="" data-id="${f.id}" decoding="async" ${i ? 'loading="lazy"' : ''}>`).join('');
-$('#flow').innerHTML = FILMES.map((f) => `<button data-id="${f.id}" aria-label="${esc(f.t)}"><img src="${f.img}" alt="" decoding="async"><span class="sh"></span><span class="t">${esc(f.t)}</span></button>`).join('');
+const capa = (f) => f.img ? `<img src="${f.img}" alt="" decoding="async">` : `<span class="cv" style="color:${f.cor[1]};background:radial-gradient(120% 70% at 30% 20%,rgba(255,255,255,.14),transparent 60%),linear-gradient(160deg,${f.cor[0]},#0B0A09)"><i></i><em>${esc(f.meta.split(' · ')[2] || '')} · ${esc(f.meta.split(' · ')[1] || '')}</em></span>`;
+const buildClube = () => {
+  FILMES = SEMANAS[S.clube.semana];
+  $('#amb').innerHTML = FILMES.map((f, i) => f.img ? `<img src="${f.img}" alt="" data-id="${f.id}" decoding="async" ${i ? 'loading="lazy"' : ''}>` : `<img alt="" data-id="${f.id}" style="background:${f.cor[0]}">`).join('');
+  $('#flow').innerHTML = FILMES.map((f) => `<button data-id="${f.id}" aria-label="${esc(f.t)}">${capa(f)}<span class="sh"></span><span class="t">${esc(f.t)}</span></button>`).join('');
+  const ultima = S.clube.semana >= SEMANAS.length - 1;
+  $('#semanaBtn').textContent = ultima ? 'Última semana' : `Semana ${S.clube.semana + 1} de ${SEMANAS.length} · trocar`;
+  $('#semanaBtn').classList.toggle('fim', ultima);
+};
+buildClube();
+$('#semanaBtn').addEventListener('click', () => {
+  if (S.clube.semana >= SEMANAS.length - 1) { toast('Fila no fim. Pede mais filmes ao Claude.'); return; }
+  const al = S.clube.alugado && FILMES.find((f) => f.id === S.clube.alugado);
+  if (al) { toast('Primeiro devolve ' + al.t); return; }
+  const prox = SEMANAS[S.clube.semana + 1];
+  confirmar('Trocar a semana?', `Saem os filmes desta semana e chegam ${prox.length} novos: ${prox.map((f) => f.t).join(', ')}.`, 'Trocar', () => {
+    S.clube.semana++; S.clube.fora = []; S.clube.selId = prox[0].id; save(); buildClube(); drawClube(); toast('Novidades na prateleira');
+  });
+});
 const prateleira = () => FILMES.filter((f) => !S.clube.fora.includes(f.id));
 const drawClube = () => {
   const C = S.clube, shown = prateleira();
@@ -420,14 +469,14 @@ const drawClube = () => {
   });
   if (!cur) {
     $('#dots').innerHTML = '';
-    $('#info').innerHTML = `<div class="paper" style="padding:14px;font-size:26px;text-align:center;transform:rotate(-1deg)">Prateleira vazia. Para a semana há mais.</div>`;
+    $('#info').innerHTML = `<div class="paper" style="padding:14px;font-size:26px;text-align:center;transform:rotate(-1deg)">Prateleira vazia. Troca a semana lá em cima.</div>`;
     return;
   }
   $('#dots').innerHTML = `<button data-m="-1" aria-label="Filme anterior">‹</button>` + shown.map((f) => `<span style="width:${f === cur ? 18 : 6}px;background:${f === cur ? 'var(--amber)' : '#4A4741'}"></span>`).join('') + `<button data-m="1" aria-label="Filme seguinte">›</button>`;
   const al = C.alugado;
   const dias = al ? Math.floor((Date.now() - (C.alugadoEm || Date.now())) / 864e5) : 0;
   const alugadoTxt = al === cur.id ? (dias === 0 ? 'Alugado hoje' : dias === 1 ? 'Alugado ontem' : `Alugado há ${dias} dias`) : '';
-  const outro = al && al !== cur.id ? (FILMES.find((f) => f.id === al) || {}).t : '';
+  const outro = al && al !== cur.id ? (TODOS.find((f) => f.id === al) || {}).t : '';
   const btn = al === cur.id ? 'Vi-o · devolver para a Estante' : al ? `Primeiro devolve ${esc(outro)}` : 'Alugar';
   $('#info').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-size:13px;color:var(--mute)">${cur.meta}</span><span style="font-size:14px"><b style="color:var(--amber)">${cur.imdb}</b><span style="color:var(--mute)"> IMDb · </span><b style="color:#FF8F7A">${cur.rt}</b><span style="color:var(--mute)"> RT</span></span></div>
@@ -508,7 +557,7 @@ const drawEstante = () => {
       return `<button class="spine${sel ? ' sel' : ''}" ${k === 'porler' ? 'disabled' : `data-id="${e.id}"`} aria-label="${esc(e.t)}" style="width:${w}px;height:${h}px;background:linear-gradient(90deg,${bg},${bg} 70%,rgba(0,0,0,.35));${e.lendo ? 'box-shadow:0 0 0 2px var(--amber),0 -3px 10px rgba(0,0,0,.45)' : ''}"><i class="tx"></i>${band}<span style="color:${ink};font-size:${fs}px">${esc(e.t)}</span></button>`;
     }).join('')}</div></div>` : `<div class="empty">${k === 'porler' ? 'Sem livros por ler. Atira papelinhos de livros para o pote.' : k === 'serie' ? 'A primeira série que acabares fica aqui.' : k === 'filme' ? 'Os filmes do Videoclube que vires ficam aqui.' : 'Ainda nada por aqui.'}</div>`;
     return `<div class="shelf"><span class="lab" style="margin-left:22px">${lab}${it.length ? `<b>${it.length}</b>` : ''}${it.length > 9 ? `<span class="hint">desliza →</span>` : ''}</span>${inner}<div class="plank"></div></div>`;
-  }).join('') + (S.feitos ? `<div id="feitos">Mais ${S.feitos} ${S.feitos === 1 ? 'coisa feita' : 'coisas feitas'} do pote, fora da estante.</div>` : '');
+  }).join('') + `<div id="feitos">${S.feitos ? `${S.feitos} ${S.feitos === 1 ? 'coisa feita' : 'coisas feitas'} do pote, fora da estante. ` : ''}${S.aceites || 0} ${S.aceites === 1 ? 'sorteio aceite' : 'sorteios aceites'} desde ${new Date(S.aceitesDesde || Date.now()).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}.</div>`;
 };
 $('#shelves').addEventListener('click', (e) => { const b = e.target.closest('.spine'); if (!b || !b.dataset.id) return; featId = b.dataset.id; drawEstante(); });
 
@@ -554,7 +603,7 @@ $('#desfazRepor').addEventListener('click', () => {
   });
 });
 
-const drawTudo = () => { drawPote(); drawClube(); drawEstante(); };
+const drawTudo = () => { drawPote(); buildClube(); drawClube(); drawEstante(); };
 drawPote(); drawClube(); go();
 addEventListener('pageshow', () => drawPote());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) drawPote(); });

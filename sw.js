@@ -1,5 +1,5 @@
 /* Pote: rede primeiro (atualizações logo), cópia guardada para quando não há rede. */
-const CACHE = 'pote-v2';
+const CACHE = 'pote-v3';
 const BASE = ['./', 'index.html', 'img/pote.webp', 'img/estante.webp', 'img/icone.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();

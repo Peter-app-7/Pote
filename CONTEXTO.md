@@ -19,7 +19,7 @@ App pessoal e lúdica para o iPhone (HTML, como o Organizador). Não é para ven
   - prateleira **Livros por ler**: mostra os livros que estão no pote e os que estou a ler (contorno dourado);
   - **Livros lidos** começa com o meu histórico: 26 livros da estante de casa, sem nota.
 - Limites em curso: 2 livros, 1 série. Não subir mais: a ideia é acabar, não acumular.
-- Videoclube: nada de comédias (só ação com comédia), nada de terror; filmes pouco óbvios, bem avaliados no IMDb e no Rotten Tomatoes, de vários países. A lista não muda sozinha: troco quando pedir ao Claude.
+- Videoclube: nada de comédias (só ação com comédia), nada de terror; filmes pouco óbvios, bem avaliados no IMDb e no Rotten Tomatoes, de vários países. A lista não muda sozinha: há uma fila de semanas (`SEMANAS` no index.html) e troco com o botão "Semana N de 3 · trocar". Quando aparece "Última semana", peço mais 15 filmes ao Claude.
 - Livros: primeiro os que tenho em casa por ler. O livro do mês do Lifeflow vai para uma lista de desejos e só entra no pote quando tiver menos de 3 por ler em casa.
 - Pouca animação: o pote inclina e sai o papel; o livro sai da prateleira. Mais nada.
 - Paleta escura e quente, títulos em Fraunces, papel escrito à mão em Caveat.
@@ -49,7 +49,9 @@ App pessoal e lúdica para o iPhone (HTML, como o Organizador). Não é para ven
 - Terça (15 dez): fotos melhores da estante (de frente, luz uniforme, uma prateleira de cada vez, sem flash), mais Hábitos Atómicos e O Consolo da Filosofia. Com elas: refazer todas as lombadas com fotos reais e pôr a estante como fundo.
 - Por fazer: trocar os filmes todas as semanas, lista de desejos, ligação ao Lifeflow, estrelas para os lidos do histórico (se quiser).
 - 14 dez, versão 2 (revisão): layout flexível (nada cortado em iPhones pequenos nem com 3 coisas em curso); "Em curso" numa fila compacta sem "Ler/Ver" repetido; aviso de cópia que abre logo a cópia; aviso quando livros/séries estão fora do sorteio; "Desfazer" ao tirar papelinhos, desistir, acabar outras coisas ou tirar filmes; papelinhos repetidos bloqueados; reposição de cópia com confirmação e "Desfazer a última reposição"; videoclube guarda o filme escolhido pelo nome (trocar a lista já não baralha) e mostra há quantos dias está alugado; contadores nas prateleiras; coisas feitas do pote contadas na Estante; funciona sem rede.
-- Teste: 2 a 3 semanas para ver se a uso de facto.
+- 14 dez, versão 3: fila de 15 filmes (3 semanas) com botão para trocar; 10 papelinhos "outro" novos no pote (entram uma só vez: café num sítio novo, receita nova, caminhada sem telemóvel, pôr do sol na praia, ligar a um amigo, museu/exposição no Porto, documentário curto, três coisas boas da semana, pequeno-almoço demorado, aprender uma coisa em 20 min); contador de sorteios aceites no fundo da Estante.
+- Semanas 2 e 3 ainda com capas provisórias (cor + título): faltam as imagens geradas (a quota de imagens acabou a 13 dez).
+- Teste: até 3 jan 2027 (lembrete no iPhone, lista Tarefas). Fica se: pelo menos 1 coisa acabada e 3 sorteios aceites. Senão: simplificar ou deixar cair.
 
 ## Ficheiros
 - `index.html` — a app inteira.

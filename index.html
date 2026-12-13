@@ -371,12 +371,14 @@ const drawEstante = () => {
         <span style="font-size:17px;color:var(--amber);letter-spacing:2px">${estrelas(f.nota)}</span>
       </div>`;
   }
-  $('#shelves').innerHTML = [['livro', 'Livros lidos'], ['serie', 'Séries vistas'], ['filme', 'Filmes vistos']].map(([k, lab]) => {
-    const it = E.filter((e) => e.k === k);
+  const porLer = [...S.curso.filter((c) => c.k === 'livro').map((c) => ({ ...c, lendo: 1 })), ...S.pote.filter((c) => c.k === 'livro')].map((c) => ({ ...c, t: c.t.replace(/^Ler /, '') }));
+  $('#shelves').innerHTML = [['porler', 'Livros por ler'], ['livro', 'Livros lidos'], ['serie', 'Séries vistas'], ['filme', 'Filmes vistos']].map(([k, lab]) => {
+    const it = k === 'porler' ? porLer : E.filter((e) => e.k === k);
     const inner = it.length ? `<div class="box"><div class="in">${it.map((e) => {
-      const [bg, ink] = corDe(e); const w = k === 'serie' ? 48 : k === 'filme' ? 28 : 30 + (e.t.length % 4) * 6; const h = k === 'livro' ? 92 + (e.t.length % 3) * 9 : k === 'serie' ? 104 : 108;
-      return `<button class="spine" data-id="${e.id}" aria-label="${esc(e.t)}" style="width:${w}px;height:${h}px;background:linear-gradient(90deg,${bg},${bg} 70%,rgba(0,0,0,.35));opacity:${f && e.id === f.id ? .25 : 1}"><span style="color:${ink}">${esc(e.t)}</span></button>`;
-    }).join('')}</div></div>` : `<div class="empty">Ainda nada por aqui.</div>`;
+      const [bg, ink] = corDe(e); const w = k === 'serie' ? 48 : k === 'filme' ? 28 : 30 + (e.t.length % 4) * 6; const h = (k === 'livro' || k === 'porler') ? 92 + (e.t.length % 3) * 9 : k === 'serie' ? 104 : 108;
+      const op = k === 'porler' ? (e.lendo ? 1 : .8) : (f && e.id === f.id ? .25 : 1);
+      return `<button class="spine" ${k === 'porler' ? 'disabled' : `data-id="${e.id}"`} aria-label="${esc(e.t)}" style="width:${w}px;height:${h}px;background:linear-gradient(90deg,${bg},${bg} 70%,rgba(0,0,0,.35));opacity:${op};${e.lendo ? 'box-shadow:0 0 0 2px var(--amber)' : ''}"><span style="color:${ink}">${esc(e.t)}</span></button>`;
+    }).join('')}</div></div>` : `<div class="empty">${k === 'porler' ? 'Sem livros por ler. Atira papelinhos de livros para o pote.' : 'Ainda nada por aqui.'}</div>`;
     return `<div class="shelf"><span class="lab" style="margin-left:22px">${lab}</span>${inner}<div class="plank"></div></div>`;
   }).join('');
 };

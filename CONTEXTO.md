@@ -50,7 +50,7 @@ App pessoal e lúdica para o iPhone (HTML, como o Organizador). Não é para ven
 - Por fazer: trocar os filmes todas as semanas, lista de desejos, ligação ao Lifeflow, estrelas para os lidos do histórico (se quiser).
 - 14 dez, versão 2 (revisão): layout flexível (nada cortado em iPhones pequenos nem com 3 coisas em curso); "Em curso" numa fila compacta sem "Ler/Ver" repetido; aviso de cópia que abre logo a cópia; aviso quando livros/séries estão fora do sorteio; "Desfazer" ao tirar papelinhos, desistir, acabar outras coisas ou tirar filmes; papelinhos repetidos bloqueados; reposição de cópia com confirmação e "Desfazer a última reposição"; videoclube guarda o filme escolhido pelo nome (trocar a lista já não baralha) e mostra há quantos dias está alugado; contadores nas prateleiras; coisas feitas do pote contadas na Estante; funciona sem rede.
 - 14 dez, versão 3: fila de 15 filmes (3 semanas) com botão para trocar; 10 papelinhos "outro" novos no pote (entram uma só vez: café num sítio novo, receita nova, caminhada sem telemóvel, pôr do sol na praia, ligar a um amigo, museu/exposição no Porto, documentário curto, três coisas boas da semana, pequeno-almoço demorado, aprender uma coisa em 20 min); contador de sorteios aceites no fundo da Estante.
-- Semanas 2 e 3 ainda com capas provisórias (cor + título): faltam as imagens geradas (a quota de imagens acabou a 13 dez).
+- 14 dez, versão 4: capas geradas para 8 dos 10 filmes novos (img/filme6–13). Faltam A Caça e Shoplifters (semana 3), ainda com capa provisória: a quota de imagens do Hugging Face acabou outra vez.
 - Teste: até 3 jan 2027 (lembrete no iPhone, lista Tarefas). Fica se: pelo menos 1 coisa acabada e 3 sorteios aceites. Senão: simplificar ou deixar cair.
 
 ## Ficheiros

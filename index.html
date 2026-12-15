@@ -217,7 +217,7 @@ nav a.on::before{content:"";position:absolute;top:-1px;left:50%;width:28px;margi
 
 <script>
 {
-const VERSAO = 4;
+const VERSAO = 5;
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'pote.v1', KEY_ANTES = 'pote.v1.antes';
@@ -245,8 +245,8 @@ const SEMANAS = [
     { id: 'burning', t: 'Burning', img: 'img/filme11.webp', cor: ['#3A2418', '#F2C27A'], meta: 'Mistério · 2018 · Coreia do Sul', imdb: '7,4', rt: '95%', nota: 'Lento de propósito. A meio já não sabes em quem acreditar.' },
     { id: 'vidas', t: 'As Vidas dos Outros', img: 'img/filme12.webp', cor: ['#24282A', '#D8D2C2'], meta: 'Drama e suspense · 2006 · Alemanha', imdb: '8,4', rt: '92%', nota: 'Um agente da Stasi a ouvir uma vida que não é a dele.' },
     { id: 'headhunters', t: 'Headhunters', img: 'img/filme13.webp', cor: ['#2E1E2A', '#EBD3C0'], meta: 'Ação e suspense · 2011 · Noruega', imdb: '7,5', rt: '93%', nota: 'Um caçador de talentos que rouba quadros. Corre tudo mal, e bem.' },
-    { id: 'jagten', t: 'A Caça', img: null, cor: ['#26301E', '#E2DCC4'], meta: 'Drama · 2012 · Dinamarca', imdb: '8,3', rt: '92%', nota: 'Uma acusação falsa numa aldeia pequena. Duro, mas não te larga.' },
-    { id: 'shoplifters', t: 'Shoplifters', img: null, cor: ['#2A2E36', '#EEDCC0'], meta: 'Drama · 2018 · Japão', imdb: '7,9', rt: '99%', nota: 'Uma família que não é bem família. Ternura, com uma rasteira no fim.' }
+    { id: 'jagten', t: 'A Caça', img: 'img/filme14.webp', cor: ['#26301E', '#E2DCC4'], meta: 'Drama · 2012 · Dinamarca', imdb: '8,3', rt: '92%', nota: 'Uma acusação falsa numa aldeia pequena. Duro, mas não te larga.' },
+    { id: 'shoplifters', t: 'Shoplifters', img: 'img/filme15.webp', cor: ['#2A2E36', '#EEDCC0'], meta: 'Drama · 2018 · Japão', imdb: '7,9', rt: '99%', nota: 'Uma família que não é bem família. Ternura, com uma rasteira no fim.' }
   ]
 ];
 const TODOS = SEMANAS.flat();
